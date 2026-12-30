@@ -1,0 +1,4 @@
+pandas>=2.2
+scikit-learn>=1.10
+python-calamine>=0.3   # fast Excel reader, used for the UCI dataset
+pytest>=8
