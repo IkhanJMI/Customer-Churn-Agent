@@ -10,6 +10,7 @@ data/*.db-*
 # Trained model and downloaded data
 data/*.joblib
 data/external/
+data/*/
 
 # Python
 __pycache__/

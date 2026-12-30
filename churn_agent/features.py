@@ -10,13 +10,15 @@ LOOKBACK_DAYS = 56  # the longest usage window below
 CORE_ACTIONS = ["create_project", "view_report", "invite_teammate", "use_integration", "export_data"]
 
 
-def load_tables(conn) -> dict:
+def load_tables(conn, as_of=None) -> dict:
+    """Loads the raw tables. Pass `as_of` to skip events too old to matter for that date."""
+    oldest = str((pd.Timestamp(as_of) - pd.Timedelta(days=LOOKBACK_DAYS)).date()) if as_of else ""
     def read(sql, *date_columns):
         return pd.read_sql_query(sql, conn, parse_dates=list(date_columns))
     return {
         "customers": read("SELECT customer_id, monthly_price, signup_date, churn_date FROM main.customers",
                           "signup_date", "churn_date"),
-        "events": read("SELECT customer_id, ts, event_name FROM main.events", "ts"),
+        "events": read(f"SELECT customer_id, ts, event_name FROM main.events WHERE ts >= '{oldest}'", "ts"),
         "payments": read("SELECT customer_id, payment_date, status FROM main.payments", "payment_date"),
         "tickets": read("SELECT customer_id, created_date, resolved_date FROM main.tickets",
                         "created_date", "resolved_date"),

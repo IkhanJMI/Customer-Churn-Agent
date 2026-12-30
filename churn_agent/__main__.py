@@ -1,6 +1,7 @@
-"""Command line: python -m churn_agent init | status | train | evaluate-real"""
+"""Command line: python -m churn_agent <command>. Use --help for the list."""
 import argparse
 import json
+import time
 from datetime import date, timedelta
 
 from . import db, simulator
@@ -17,10 +18,28 @@ def main():
     commands.add_parser("status", help="summarise the data")
     commands.add_parser("train", help="train the risk model and score current customers")
     commands.add_parser("evaluate-real", help="test the approach on the UCI Online Retail II dataset")
+    agent = commands.add_parser("evaluate-agent", help="measure how often the agent finds the right reason")
+    agent.add_argument("--split", choices=["test", "dev"], default="test")
+    agent.add_argument("--rules-only", action="store_true", help="skip the LLM methods; needs no key")
+    commands.add_parser("demo", help="build a separate demo database with past actions and outcomes")
+    plan = commands.add_parser("schedule", help="run the nightly job automatically every day")
+    plan.add_argument("--time", default="21:07", help="24-hour time, for example 21:07")
+    plan.add_argument("--remove", action="store_true", help="stop the automatic job")
     args = parser.parse_args()
 
     if args.command == "evaluate-real":
         return evaluate_real()
+    if args.command == "evaluate-agent":
+        return evaluate_agent(parser, args)
+    if args.command == "schedule":
+        return schedule_job(parser, args)
+    if args.command == "demo":
+        from . import demo
+        print("Building the demo database (about a minute)...")
+        s = demo.build()
+        print(f"Contacted customers who stayed: {s['contacted'][0]} of {s['contacted'][1]}")
+        print(f"Held-out customers who stayed:  {s['held_out'][0]} of {s['held_out'][1]}")
+        return
 
     if args.command == "init":
         if args.customers < 1 or args.days < 1:
@@ -70,6 +89,33 @@ def evaluate_real():
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"\nSaved to {out.relative_to(db.DEFAULT_DIR.parent)}")
+
+
+def evaluate_agent(parser, args):
+    from . import evaluation, llm
+    try:
+        llms = [] if args.rules_only else llm.from_env()
+    except llm.LLMError as error:
+        parser.exit(1, f"{error}\n")
+    if not llms and not args.rules_only:
+        parser.exit(1, "No API key found in .env. Add one, or use --rules-only.\n")
+    report = evaluation.run(args.split, llms[0] if llms else None)
+    print(evaluation.format_report(report))
+    if args.split == "test" and llms and report["cases"] == report["planned_cases"]:
+        out = db.DEFAULT_DIR.parent / "results" / "agent_evaluation.json"
+        out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(f"\nSaved to {out.relative_to(db.DEFAULT_DIR.parent)}")
+
+
+def schedule_job(parser, args):
+    from . import schedule
+    try:
+        time.strptime(args.time, "%H:%M")
+        print(schedule.remove() if args.remove else schedule.install(args.time))
+    except ValueError:
+        parser.error("--time must look like 21:07")
+    except RuntimeError as error:
+        parser.exit(1, f"Windows Task Scheduler said: {error}\n")
 
 
 def print_status():

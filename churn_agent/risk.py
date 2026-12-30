@@ -41,7 +41,8 @@ def score(conn, path=None) -> pd.DataFrame:
     """
     saved = joblib.load(model_path(path))
     last = simulator.last_date(conn)
-    x = features.build_features(features.load_tables(conn), last + timedelta(days=1))
+    as_of = last + timedelta(days=1)
+    x = features.build_features(features.load_tables(conn, as_of), as_of)
     result = pd.DataFrame({"risk": saved["model"].predict_proba(x[saved["columns"]])[:, 1]}, index=x.index)
     result = result.sort_values("risk", ascending=False, kind="stable")
     result["risk_rank"] = range(1, len(result) + 1)

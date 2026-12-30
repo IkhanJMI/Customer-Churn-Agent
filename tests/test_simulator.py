@@ -56,7 +56,8 @@ def test_nothing_happens_after_churn_or_before_signup(world):
 def test_agent_connection_is_readonly_and_cannot_see_truth(world):
     conn = db.connect_readonly(world[0])
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-    assert tables == {"meta", "customers", "events", "payments", "tickets", "actions", "risk_scores"}
+    assert tables == {"meta", "customers", "events", "payments", "tickets", "actions", "risk_scores",
+                      "investigations", "action_outcomes", "runs"}
     with pytest.raises(sqlite3.OperationalError):
         conn.execute("DELETE FROM customers")
     with pytest.raises(sqlite3.OperationalError):
@@ -113,4 +114,13 @@ def test_action_on_one_customer_leaves_others_unchanged(world, tmp_path):
                         (cid, episode["onset_date"])).fetchone()[0] == "recovered"
     others = f"WHERE customer_id != {cid}"
     assert dump(conn, others) == dump(base, others)
+    conn.close()
+
+
+def test_rebuild_clears_files_from_an_interrupted_run(tmp_path):
+    db.create(tmp_path).close()
+    (tmp_path / "app.db-journal").write_bytes(b"left over")
+    conn = db.create(tmp_path, overwrite=True)
+    assert not (tmp_path / "app.db-journal").exists()
+    assert conn.execute("PRAGMA main.integrity_check").fetchone()[0] == "ok"
     conn.close()

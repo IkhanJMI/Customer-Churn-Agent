@@ -1,0 +1,18 @@
+[server]
+# Only this computer can open the dashboard.
+address = "localhost"
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[runner]
+magicEnabled = false
+
+[theme]
+base = "light"
+primaryColor = "#257de0"
+textColor = "#191919"

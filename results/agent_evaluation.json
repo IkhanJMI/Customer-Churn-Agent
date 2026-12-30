@@ -1,0 +1,141 @@
+{
+  "split": "test",
+  "cases": 50,
+  "planned_cases": 50,
+  "stopped": "",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "date": "2026-12-30",
+  "methods": {
+    "rules": {
+      "right_reason": 41,
+      "accuracy": 0.82,
+      "accuracy_95ci": [
+        0.692,
+        0.902
+      ],
+      "right_action": 41,
+      "healthy_customers_contacted": [
+        1,
+        10
+      ],
+      "failed": 0,
+      "by_cause": {
+        "poor_onboarding": [
+          8,
+          8
+        ],
+        "product_issues": [
+          6,
+          8
+        ],
+        "payment_failure": [
+          8,
+          8
+        ],
+        "price_sensitivity": [
+          6,
+          8
+        ],
+        "competitor_switch": [
+          4,
+          8
+        ],
+        "no_problem": [
+          9,
+          10
+        ]
+      },
+      "mean_llm_calls": 0.0,
+      "mean_tokens": 0
+    },
+    "single_prompt": {
+      "right_reason": 49,
+      "accuracy": 0.98,
+      "accuracy_95ci": [
+        0.895,
+        0.996
+      ],
+      "right_action": 49,
+      "healthy_customers_contacted": [
+        0,
+        10
+      ],
+      "failed": 0,
+      "by_cause": {
+        "poor_onboarding": [
+          8,
+          8
+        ],
+        "product_issues": [
+          8,
+          8
+        ],
+        "payment_failure": [
+          8,
+          8
+        ],
+        "price_sensitivity": [
+          8,
+          8
+        ],
+        "competitor_switch": [
+          7,
+          8
+        ],
+        "no_problem": [
+          10,
+          10
+        ]
+      },
+      "mean_llm_calls": 1.0,
+      "mean_tokens": 1922
+    },
+    "agent": {
+      "right_reason": 49,
+      "accuracy": 0.98,
+      "accuracy_95ci": [
+        0.895,
+        0.996
+      ],
+      "right_action": 48,
+      "healthy_customers_contacted": [
+        0,
+        10
+      ],
+      "failed": 0,
+      "by_cause": {
+        "poor_onboarding": [
+          8,
+          8
+        ],
+        "product_issues": [
+          8,
+          8
+        ],
+        "payment_failure": [
+          8,
+          8
+        ],
+        "price_sensitivity": [
+          8,
+          8
+        ],
+        "competitor_switch": [
+          7,
+          8
+        ],
+        "no_problem": [
+          10,
+          10
+        ]
+      },
+      "mean_llm_calls": 2.02,
+      "mean_tokens": 3374
+    }
+  },
+  "agent_vs_single_prompt": {
+    "only_agent_right": 0,
+    "only_single_prompt_right": 0,
+    "p_value": 1.0
+  }
+}

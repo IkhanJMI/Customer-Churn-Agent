@@ -22,6 +22,7 @@ def test_features_do_not_use_the_future(tmp_path):
     x_now = features.build_features(features.load_tables(now), as_of)
     tables = features.load_tables(later)
     pd.testing.assert_frame_equal(x_now, features.build_features(tables, as_of))
+    pd.testing.assert_frame_equal(x_now, features.build_features(features.load_tables(later, as_of), as_of))
     # The check is only meaningful if the later data really differs.
     assert (tables["tickets"].resolved_date >= pd.Timestamp(as_of)).any()
     assert features.build_labels(tables, as_of, x_now.index).sum() > 0
